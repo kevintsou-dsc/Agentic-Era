@@ -221,6 +221,8 @@ a { color: inherit; }
 
 @media (min-width: 900px) {
   .scrolly .graphic > .stage { width: min(56%, 40rem); margin-right: auto; }
+  /* 卡片＋圖不能超過可用寬度：900–1030px（常見投影機 1024）時 26rem 卡片會蓋到圖左緣，改為扣掉圖寬與間距 */
+  .scrolly .card { max-width: min(26rem, calc(44% - 1.5rem)); }
   .scrolly.graphic-right .graphic > .stage { margin-right: 0; margin-left: auto; }
 }
 @media (max-width: 899px) {
@@ -228,15 +230,19 @@ a { color: inherit; }
   .scrolly .graphic { align-content: start; padding-top: 58px; height: auto; min-height: 100svh; }
   .scrolly .graphic > .stage { width: 100%; max-height: 52svh; }
   .scrolly .step { align-items: flex-end; min-height: 85svh; padding-bottom: 6svh; }
+  /* 卡片底色維持不透明（只有內容淡出），圖表文字不會從卡片後面透出來造成字疊字。
+     卡片貼在畫面下緣（sticky），圖留在上半部：捲動時圖的變化不會被正在讀的卡片擋住；
+     讀過的卡片（is-past）往上離開時淡出，不再滑過圖表。 */
   .scrolly .card, .scrolly.graphic-right .card {
     margin: 0 auto; max-width: 34rem;
-    opacity: 0.35; box-shadow: none;
-    transition: transform 0.45s ease, opacity 0.45s ease, box-shadow 0.45s ease;
+    position: sticky; bottom: max(2svh, 10px);
+    box-shadow: none;
+    transition: transform 0.45s ease, opacity 0.35s ease, box-shadow 0.45s ease;
   }
   .scrolly .step.is-active .card {
-    opacity: 1;
     box-shadow: 0 10px 30px -18px rgba(31, 29, 26, 0.35);
   }
+  .scrolly .step.is-past .card { opacity: 0; pointer-events: none; }
   /* 最後一張卡片之後留適當空間讓卡片能完整捲過圖表底部 */
   .scrolly .steps { padding-bottom: 16svh; }
   /* 圖上的說明框（黑底毛玻璃）打開時，把整張圖提到文字卡片上層，說明框才不會被卡片蓋住 */
@@ -429,8 +435,9 @@ figcaption .credit { display: block; margin-top: 2px; }
   .scrolly .graphic > .stage { max-height: none; }
   .scrolly .steps { margin-top: 0; padding-bottom: 8svh; }
   .scrolly .step { min-height: 0; padding-bottom: 12px; align-items: flex-start; }
-  .scrolly .card, .scrolly.graphic-right .card { transform: none; margin: 0 auto; max-width: 40rem; }
-  .scrolly .card > * { opacity: 1; }
+  .scrolly .card, .scrolly.graphic-right .card { transform: none; margin: 0 auto; max-width: 40rem; position: relative; bottom: auto; }
+  .scrolly .card > *, .scrolly .step.is-past .card { opacity: 1; }
+  .scrolly .step.is-past .card { pointer-events: auto; }
 }
 
 /* 大數字 */

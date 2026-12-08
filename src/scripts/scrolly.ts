@@ -36,7 +36,7 @@ function initSteps() {
       b.cards.forEach((c, i) => { if (c.getBoundingClientRect().top <= trigger) idx = i + 1; });
       if (idx === b.current) continue;
       b.current = idx;
-      b.steps.forEach((s, i) => s.classList.toggle('is-active', i === idx - 1));
+      b.steps.forEach((s, i) => { s.classList.toggle('is-active', i === idx - 1); s.classList.toggle('is-past', i < idx - 1); });
       setStep(b.graphic, idx);
     }
   };
@@ -65,7 +65,7 @@ function initSteps() {
     const targetStep = b.steps[k - 1];
     if (!targetStep) return;
     b.current = k;
-    b.steps.forEach((s, i) => s.classList.toggle('is-active', i === k - 1));
+    b.steps.forEach((s, i) => { s.classList.toggle('is-active', i === k - 1); s.classList.toggle('is-past', i < k - 1); });
     setStep(b.graphic, k);
     targetStep.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'instant' : 'smooth' });
   });

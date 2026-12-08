@@ -474,7 +474,7 @@ export function initShare() {
   if (!root) return;
   const picks = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="share-pick"]'));
   const styles = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="share-style"]'));
-  const img = root.querySelector<HTMLImageElement>('[data-sc-img]')!;
+  let img = root.querySelector<HTMLImageElement>('[data-sc-img]')!;
   const cap = root.querySelector<HTMLElement>('[data-sc-cap]')!;
   const msg = root.querySelector<HTMLElement>('[data-share-msg]')!;
   const say = (s: string) => { msg.textContent = s; };
@@ -506,7 +506,19 @@ export function initShare() {
     c.width = c.height = 0;
     cap.textContent = text;
     rendered = true;
+    void ensureShown();
     return true;
+  };
+  // 偶發：src 已是正確的 PNG，但 <img> 的排版尺寸停在 0×0（瀏覽器渲染狀態卡住，見 docs/internal-sharing 測試紀錄）。
+  // 解碼後若容器可見而圖仍是 0 寬，就換一個新的 <img> 節點。
+  const ensureShown = async () => {
+    try { await img.decode(); } catch { /* 解碼失敗交給下一次重畫 */ }
+    if (!fold?.open || !img.parentElement || img.parentElement.offsetWidth === 0) return;
+    if (img.naturalWidth > 0 && img.offsetWidth === 0) {
+      const fresh = img.cloneNode() as HTMLImageElement;
+      img.replaceWith(fresh);
+      img = fresh;
+    }
   };
   const preview = async (instant = false) => {
     const t = ++ticket;
