@@ -308,7 +308,11 @@ export function initFaceMap() {
     });
   }
 
-  new ResizeObserver(layout).observe(cv);
+  let roFrame = 0;
+  new ResizeObserver(() => {
+    if (roFrame) return;
+    roFrame = requestAnimationFrame(() => { roFrame = 0; layout(); });
+  }).observe(cv);
   hud();
   build().then(() => { onScroll(); if (inView && !greeted) greet(); }).catch(() => stage.setAttribute('hidden', ''));
 }

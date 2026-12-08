@@ -120,8 +120,8 @@ function tipLayer(el: HTMLElement) {
 
 // ---------- flowloop：節點圍成一圈，粒子沿弧線流動 ----------
 function flowloop(el: HTMLElement, c: Extract<D3Chart, { kind: 'flowloop' }>, nw: boolean): Instance {
-  const W = nw ? 360 : 520, H = nw ? 340 : 440, cx = W / 2, cy = H / 2, R = nw ? 116 : 160;
-  const nr = nw ? 36 : 46, cr = nw ? 46 : 62;
+  const W = nw ? 360 : 520, H = nw ? 348 : 440, cx = W / 2, cy = H / 2, R = nw ? 118 : 160;
+  const nr = nw ? 39 : 46, cr = nw ? 46 : 62;
   const n = c.nodes.length;
   const svg = select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', nw ? 'fl nw' : 'fl');
   // 窄版：中文標籤底下純英文的副標（Activate、COMMERCE…）只是重複，手機上省略
@@ -141,8 +141,16 @@ function flowloop(el: HTMLElement, c: Extract<D3Chart, { kind: 'flowloop' }>, nw
   const nodes = svg.append('g').selectAll('g').data(c.nodes).join('g').attr('class', 'fl-node')
     .attr('transform', (_, i) => `translate(${pos(ang(i)).join(',')})`);
   nodes.append('circle').attr('r', nr);
-  nodes.append('text').attr('class', 'fl-label').attr('text-anchor', 'middle').attr('y', (d) => (subOf(d) ? (nw ? -1 : -2) : nw ? 5 : 6)).text((d) => d.label);
-  nodes.filter((d) => !!subOf(d)).append('text').attr('class', 'fl-sub').attr('text-anchor', 'middle').attr('y', nw ? 14 : 16).text((d) => subOf(d)!);
+  nodes.each(function (d) {
+    const g = select(this);
+    const sub = subOf(d);
+    const ls = nw && !sub && estW(d.label, 12) > nr * 1.65 ? wrap(d.label, nr * 1.65, 12) : [d.label];
+    const t = g.append('text').attr('class', 'fl-label').attr('text-anchor', 'middle')
+      .attr('y', sub ? (nw ? -1 : -2) : ls.length > 1 ? -(ls.length - 1) * 7 + 4 : nw ? 5 : 6);
+    if (ls.length > 1) lines(t, ls, 0, 15);
+    else t.text(d.label);
+    if (sub) g.append('text').attr('class', 'fl-sub').attr('text-anchor', 'middle').attr('y', nw ? 14 : 16).text(sub);
+  });
   const bind = tipLayer(el);
   if (c.centerExtra) bind(center.node()!, { title: c.center, extra: c.centerExtra });
   nodes.each(function (d) {
@@ -218,7 +226,7 @@ function groups(el: HTMLElement, c: Extract<D3Chart, { kind: 'groups' }>, nw: bo
 
 // ---------- logrange：對數尺度範圍長條（例如成本倍數） ----------
 function logrange(el: HTMLElement, c: Extract<D3Chart, { kind: 'logrange' }>, nw: boolean): Instance {
-  const W = nw ? 360 : 540, left = nw ? 92 : 128, right = nw ? 22 : 30, rowH = nw ? 54 : 64, top = nw ? 26 : 30;
+  const W = nw ? 360 : 540, left = nw ? 106 : 128, right = nw ? 20 : 30, rowH = nw ? 54 : 64, top = nw ? 26 : 30;
   const H = top + c.rows.length * rowH + 30;
   const x = scaleLog().domain([1, 200]).range([left, W - right]);
   const svg = select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', nw ? 'lr nw' : 'lr');
@@ -315,14 +323,14 @@ function esov(el: HTMLElement, c: Extract<D3Chart, { kind: 'esov' }>, nw: boolea
   const x = scaleLinear().domain([0, Math.ceil(Math.max(c.sov.value, c.som.value) / 10) * 10 + 10]).range([left, W - right]);
   const svg = select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', nw ? 'es nw' : 'es');
   const bind = tipLayer(el);
-  const yA = nw ? 32 : 44, yB = nw ? 80 : 104, bh = nw ? 28 : 34;
+  const yA = nw ? 30 : 44, yB = nw ? 82 : 104, bh = nw ? 30 : 34;
 
   // A. 減法：SOM 疊到 SOV 上，只剩超出的部分
   const a = svg.append('g').attr('class', 'es-a');
   a.append('text').attr('class', 'es-formula').attr('x', left).attr('y', nw ? 16 : 18).text(`${c.result.label} ＝ SOV − SOM`);
   const label = (y: number, d: { label: string; sub: string }) => {
-    a.append('text').attr('class', 'es-label').attr('x', left - (nw ? 10 : 12)).attr('y', y + (nw ? 13 : 16)).attr('text-anchor', 'end').text(d.label);
-    a.append('text').attr('class', 'es-sub').attr('x', left - (nw ? 10 : 12)).attr('y', y + (nw ? 27 : 32)).attr('text-anchor', 'end').text(d.sub);
+    a.append('text').attr('class', 'es-label').attr('x', left - (nw ? 10 : 12)).attr('y', y + (nw ? 12 : 16)).attr('text-anchor', 'end').text(d.label);
+    a.append('text').attr('class', 'es-sub').attr('x', left - (nw ? 10 : 12)).attr('y', y + (nw ? 29 : 32)).attr('text-anchor', 'end').text(d.sub);
   };
   label(yA, c.som);
   label(yB, c.sov);
@@ -589,8 +597,8 @@ function balance(el: HTMLElement, c: Extract<D3Chart, { kind: 'balance' }>, nw: 
       eraT.text(st.label);
       eraEn?.text(`${st.en}｜${st.years}`);
       if (nw) lines(eraD, wrap(st.desc, W - 24, 12.5), cx, 18); else eraD.text(st.desc);
-      sizeL = 40 + Math.max(0, -tilt) * 34 + (tilt === 0 ? 8 : 0);
-      sizeR = 40 + Math.max(0, tilt) * 34 + (tilt === 0 ? 8 : 0);
+      sizeL = 48 + Math.max(0, -tilt) * 28 + (tilt === 0 ? 8 : 0);
+      sizeR = 48 + Math.max(0, tilt) * 28 + (tilt === 0 ? 8 : 0);
       resize();
       nodes.classed('on', (_, k) => k === i);
       beam.style('transform', `rotate(${tilt * 11}deg)`);
@@ -818,8 +826,8 @@ function iceberg(el: HTMLElement, c: Extract<D3Chart, { kind: 'iceberg' }>, nw: 
 function rings(el: HTMLElement, c: Extract<D3Chart, { kind: 'rings' }>, nw: boolean): Instance {
   // 窄版：圈數越多每圈越窄（總半徑固定），高度依有沒有「被帶走」的箭頭決定
   const n = c.rings.length;
-  const r0 = nw ? 32 : 42, band = nw ? Math.min(44, (158 - r0) / n) : 46, rMax = r0 + n * band;
-  const W = nw ? 360 : 520, cx = W / 2, cy = nw ? rMax + 6 : 236, H = nw ? cy + rMax + (c.pulls ? 34 : 8) : 500;
+  const r0 = nw ? 28 : 42, band = nw ? Math.min(46, (166 - r0) / n) : 46, rMax = r0 + n * band;
+  const W = nw ? 360 : 520, cx = W / 2, cy = nw ? rMax + 6 : 236, H = nw ? cy + rMax + (c.pulls ? 48 : 8) : 500;
   const svg = select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', nw ? 'rg nw' : 'rg');
   const bind = tipLayer(el);
   const ripple = svg.append('circle').attr('class', 'rg-ripple').attr('cx', cx).attr('cy', cy).attr('r', r0);
@@ -831,8 +839,8 @@ function rings(el: HTMLElement, c: Extract<D3Chart, { kind: 'rings' }>, nw: bool
     .style('--rg-k', (o) => String((r0 + o.i * band) / (r0 + (o.i + 1) * band)))
     // 同一段長出的多圈：由內往外錯開（只延遲 transform，hover 變色不等）
     .style('--rg-d', (o) => `${(o.i - c.rings.findIndex((x, j) => (x.at ?? j + 1) === (c.rings[o.i].at ?? o.i + 1))) * 0.35}s`);
-  ringG.append('text').attr('class', 'rg-label').attr('x', cx).attr('y', (o) => cy - (r0 + o.i * band) - band / 2 + (nw ? -2 : 1)).attr('text-anchor', 'middle').text((o) => o.d.label);
-  ringG.append('text').attr('class', 'rg-sub').attr('x', cx).attr('y', (o) => cy - (r0 + o.i * band) - band / 2 + (nw ? 12 : 16)).attr('text-anchor', 'middle').text((o) => o.d.sub);
+  ringG.append('text').attr('class', 'rg-label').attr('x', cx).attr('y', (o) => cy - (r0 + o.i * band) - band / 2 + (nw ? -4 : 1)).attr('text-anchor', 'middle').text((o) => o.d.label);
+  ringG.append('text').attr('class', 'rg-sub').attr('x', cx).attr('y', (o) => cy - (r0 + o.i * band) - band / 2 + (nw ? 13 : 16)).attr('text-anchor', 'middle').text((o) => o.d.sub);
   ringG.each(function (o) { bind(this, { title: o.d.label, body: o.d.desc, extra: o.d.extra }); });
   const core = svg.append('g').attr('class', 'rg-core');
   core.append('circle').attr('cx', cx).attr('cy', cy).attr('r', r0 - 4);
@@ -896,13 +904,18 @@ export function initD3() {
     const graphic = el.closest<HTMLElement>('.graphic');
     const read = () => inst.update(reduce ? 99 : Number(graphic?.dataset.step ?? 99));
     read();
+    let roFrame = 0;
     new ResizeObserver(() => {
-      if (isNarrow() === nw) return;
-      nw = !nw;
-      el.querySelectorAll(':scope > svg, :scope > .d3-tip').forEach((x) => x.remove());
-      cur = build(el, c as never, nw);
-      read();
-      if (reduce) cur.tick?.(0);
+      if (roFrame) return;
+      roFrame = requestAnimationFrame(() => {
+        roFrame = 0;
+        if (isNarrow() === nw) return;
+        nw = !nw;
+        el.querySelectorAll(':scope > svg, :scope > .d3-tip').forEach((x) => x.remove());
+        cur = build(el, c as never, nw);
+        read();
+        if (reduce) cur.tick?.(0);
+      });
     }).observe(el);
     if (graphic) new MutationObserver(read).observe(graphic, { attributes: true, attributeFilter: ['data-step'] });
     if (inst.tick && !reduce) {

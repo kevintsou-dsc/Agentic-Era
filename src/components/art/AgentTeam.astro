@@ -11,18 +11,24 @@ const workers = [
   { x: 428, name: 'Deep Research', sub: 'Agent', role: '搜尋網路資料補充脈絡', icon: 'web' },
 ];
 const wy = 330;
-const down = (w: { x: number }) => `M${hub.x} ${hub.y + 44} C${hub.x} ${hub.y + 90} ${w.x} ${wy - 90} ${w.x} ${wy - 40}`;
+const down = (w: { x: number }, i: number) => {
+  const sx = hub.x + (i - 1) * 24;
+  return `M${sx} ${hub.y + 44} C${sx} ${hub.y + 90} ${w.x} ${wy - 90} ${w.x} ${wy - 40}`;
+};
 const up = (w: { x: number }) => `M${w.x + 10} ${wy - 40} C${w.x + 10} ${wy - 96} ${hub.x + 10} ${hub.y + 96} ${hub.x + 10} ${hub.y + 44}`;
 // 手機版（≤ 560px）：360 寬的同一張圖，縮放約 0.95，字級都 ≥ 12 單位；專家卡片三張並排、職責分兩行
 const nHub = { x: 180, y: 120 }, nwy = 248;
 const nWorkers = workers.map((w, i) => ({ ...w, x: 56 + i * 124, roleLines: [['模擬消費者觀點'], ['回頭檢索原始', '調查驗證'], ['搜尋網路資料', '補充脈絡']][i] }));
-const nDown = (w: { x: number }) => `M${nHub.x} ${nHub.y + 40} C${nHub.x} ${nHub.y + 72} ${w.x} ${nwy - 64} ${w.x} ${nwy - 34}`;
+const nDown = (w: { x: number }, i: number) => {
+  const sx = nHub.x + (i - 1) * 18;
+  return `M${sx} ${nHub.y + 40} C${sx} ${nHub.y + 72} ${w.x} ${nwy - 64} ${w.x} ${nwy - 34}`;
+};
 const nUp = (w: { x: number }) => `M${w.x + 8} ${nwy - 34} C${w.x + 8} ${nwy - 72} ${nHub.x + 8} ${nHub.y + 76} ${nHub.x + 8} ${nHub.y + 40}`;
 ---
 <svg class="at at-wide" viewBox="0 0 520 470" role="img" aria-label="People Model 的 Multi-Agent 分工：使用者提問進來，Super Agent 擔任專案負責人，拆解問題並分派給三位專家：People Model 生成的 AI Persona 模擬消費者觀點、CCS Agent 回頭檢索原始調查驗證、Deep Research Agent 搜尋網路資料補充脈絡；各自完成後交回 Super Agent 檢核彙整，成為一份可追問的回答。價值：快、靈活、量質並進、縱深。">
   <defs>
     <marker id="at-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="at-arrowhead" /></marker>
-    {workers.map((w, i) => <path id={`at-down-${i}`} d={down(w)} />)}
+    {workers.map((w, i) => <path id={`at-down-${i}`} d={down(w, i)} />)}
     {workers.map((w, i) => <path id={`at-up-${i}`} d={up(w)} />)}
   </defs>
 
@@ -45,16 +51,14 @@ const nUp = (w: { x: number }) => `M${w.x + 8} ${nwy - 34} C${w.x + 8} ${nwy - 7
   <!-- 分派線與回傳線 -->
   {workers.map((w, i) => (
     <g>
-      <path d={down(w)} class="at-line at-line-down" data-at="1" />
+      <path d={down(w, i)} class="at-line at-line-down" data-at="1" />
       <path d={up(w)} class="at-line at-line-up" data-at="2" />
       <g class="at-dots-down" data-at="1">
-        {[0, 1].map((k) => (
-          <g class="at-chip">
-            <rect x="-15" y="-8" width="30" height="16" rx="8" />
-            <text y="4">子題</text>
-            <animateMotion dur="2.6s" begin={`${i * 0.35 + k * 1.3}s`} repeatCount="indefinite" rotate="0"><mpath href={`#at-down-${i}`} /></animateMotion>
-          </g>
-        ))}
+        <g class="at-chip">
+          <rect x="-15" y="-8" width="30" height="16" rx="8" />
+          <text y="4">子題</text>
+          <animateMotion dur="2.55s" begin={`${i * 0.85}s`} repeatCount="indefinite" rotate="0"><mpath href={`#at-down-${i}`} /></animateMotion>
+        </g>
       </g>
       <g class="at-dots-up" data-at="2">
         {[0, 1].map((k) => (
@@ -113,7 +117,7 @@ const nUp = (w: { x: number }) => `M${w.x + 8} ${nwy - 34} C${w.x + 8} ${nwy - 7
 <svg class="at at-narrow" viewBox="0 0 360 376" role="img" aria-label="People Model 的 Multi-Agent 分工：使用者提問進來，Super Agent 擔任專案負責人，拆解問題並分派給三位專家：People Model 生成的 AI Persona 模擬消費者觀點、CCS Agent 回頭檢索原始調查驗證、Deep Research Agent 搜尋網路資料補充脈絡；各自完成後交回 Super Agent 檢核彙整，成為一份可追問的回答。價值：快、靈活、量質並進、縱深。">
   <defs>
     <marker id="at-arrow-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="at-arrowhead" /></marker>
-    {nWorkers.map((w, i) => <path id={`at-n-down-${i}`} d={nDown(w)} />)}
+    {nWorkers.map((w, i) => <path id={`at-n-down-${i}`} d={nDown(w, i)} />)}
     {nWorkers.map((w, i) => <path id={`at-n-up-${i}`} d={nUp(w)} />)}
   </defs>
   <g class="at-q" data-at="1">
@@ -130,16 +134,14 @@ const nUp = (w: { x: number }) => `M${w.x + 8} ${nwy - 34} C${w.x + 8} ${nwy - 7
   </g>
   {nWorkers.map((w, i) => (
     <g>
-      <path d={nDown(w)} class="at-line at-line-down" data-at="1" />
+      <path d={nDown(w, i)} class="at-line at-line-down" data-at="1" />
       <path d={nUp(w)} class="at-line at-line-up" data-at="2" />
       <g class="at-dots-down" data-at="1">
-        {[0, 1].map((k) => (
-          <g class="at-chip">
-            <rect x="-17" y="-10" width="34" height="20" rx="10" />
-            <text y="4">子題</text>
-            <animateMotion dur="2.6s" begin={`${i * 0.35 + k * 1.3}s`} repeatCount="indefinite" rotate="0"><mpath href={`#at-n-down-${i}`} /></animateMotion>
-          </g>
-        ))}
+        <g class="at-chip">
+          <rect x="-17" y="-10" width="34" height="20" rx="10" />
+          <text y="4">子題</text>
+          <animateMotion dur="2.55s" begin={`${i * 0.85}s`} repeatCount="indefinite" rotate="0"><mpath href={`#at-n-down-${i}`} /></animateMotion>
+        </g>
       </g>
       <g class="at-dots-up" data-at="2">
         {[0, 1].map((k) => (

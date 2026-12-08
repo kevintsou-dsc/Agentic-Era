@@ -4,7 +4,7 @@
 const issues = ['商品瑕疵', '超過鑑賞期 2 天', '跨境退貨物流特例'];
 ---
 <div class="es-crop">
-<svg class="es-art" viewBox="0 0 480 400" role="img" aria-label="插畫：顧客同時遇到三個問題；退換貨 Agent 先後引用兩種政策、回覆前後矛盾；顧客不耐地問到底能不能退；加入門檻後，Agent 主動停下並把三個衝突點整理成摘要轉給真人同仁。">
+<svg class="es-art" viewBox="48 4 384 378" role="img" aria-label="插畫：顧客同時遇到三個問題；退換貨 Agent 先後引用兩種政策、回覆前後矛盾；顧客不耐地問到底能不能退；加入門檻後，Agent 主動停下並把三個衝突點整理成摘要轉給真人同仁。">
   <!-- 共用：對話視窗 -->
   <rect class="win" x="60" y="40" width="360" height="330" rx="18" />
   <rect class="bar" x="60" y="40" width="360" height="40" rx="18" />
@@ -27,8 +27,8 @@ const issues = ['商品瑕疵', '超過鑑賞期 2 天', '跨境退貨物流特�
   <!-- ② Agent 前後矛盾 -->
   <g class="pane" data-focus="2">
     <text class="tag" x="240" y="24">② Agent 沒停下來，兩次回答互相矛盾</text>
-    <g class="msg bot" style="--d:0ms"><rect x="80" y="100" width="270" height="56" rx="14" /><text x="96" y="124">依一般政策，超過鑑賞期</text><text x="96" y="144">無法退貨。</text></g>
-    <g class="msg bot" style="--d:600ms"><rect x="80" y="176" width="270" height="56" rx="14" /><text x="96" y="200">依瑕疵品條款，</text><text x="96" y="220">可以辦理退貨。</text></g>
+    <g class="msg bot" style="--d:0ms"><rect x="80" y="98" width="270" height="60" rx="14" /><text x="96" y="122">依一般政策，超過鑑賞期</text><text x="96" y="146">無法退貨。</text></g>
+    <g class="msg bot" style="--d:600ms"><rect x="80" y="176" width="270" height="60" rx="14" /><text x="96" y="200">依瑕疵品條款，</text><text x="96" y="224">可以辦理退貨。</text></g>
     <g class="warn" style="--d:1100ms"><circle cx="372" cy="166" r="22" /><text x="372" y="174">!</text></g>
     <text class="warn-t" x="372" y="210">前後矛盾</text>
   </g>
@@ -36,7 +36,7 @@ const issues = ['商品瑕疵', '超過鑑賞期 2 天', '跨境退貨物流特�
   <!-- ③ 顧客不耐 -->
   <g class="pane" data-focus="3">
     <text class="tag" x="240" y="24">③ 顧客的語氣，明顯不耐</text>
-    <g class="msg user"><rect x="130" y="110" width="270" height="56" rx="14" /><text x="146" y="134">所以到底可以退</text><text x="146" y="154">還是不可以？</text></g>
+    <g class="msg user"><rect x="130" y="108" width="270" height="60" rx="14" /><text x="146" y="132">所以到底可以退</text><text x="146" y="156">還是不可以？</text></g>
     <g class="face">
       <circle cx="160" cy="260" r="46" />
       <circle class="eye" cx="144" cy="250" r="5" /><circle class="eye" cx="176" cy="250" r="5" />
@@ -49,7 +49,7 @@ const issues = ['商品瑕疵', '超過鑑賞期 2 天', '跨境退貨物流特�
   <!-- ④ 加入門檻：主動停下、整理摘要、轉給真人 -->
   <g class="pane" data-focus="4">
     <text class="tag" x="240" y="24">④ 兩項以上政策交叉 → Agent 主動停下</text>
-    <g class="msg bot"><rect x="80" y="96" width="300" height="56" rx="14" /><text x="96" y="120">這個問題我想讓同仁</text><text x="96" y="140">協助您確認。</text></g>
+    <g class="msg bot"><rect x="80" y="94" width="300" height="60" rx="14" /><text x="96" y="118">這個問題我想讓同仁</text><text x="96" y="142">協助您確認。</text></g>
     <g class="summary">
       <rect x="80" y="176" width="190" height="150" rx="12" />
       <text class="sum-h" x="96" y="202">轉接摘要</text>
@@ -102,11 +102,10 @@ const issues = ['商品瑕疵', '超過鑑賞期 2 天', '跨境退貨物流特�
   .human circle, .human path { fill: var(--accent-ink); }
   .human text { font-size: 13px; font-weight: var(--fw-bold); fill: var(--ink); }
 
-  /* 手機：只顯示對話視窗所在的 x 56–424（縮放約 0.93），小字補到 ≥ 12 單位；
-     摘要框加寬、轉接箭頭與真人往右挪，讓放大後的衝突點文字放得下 */
+  /* 手機：viewBox 已收緊到 x 48–432，無須負邊界外推即可滿版清晰顯示 */
   @media (max-width: 560px) {
-    .es-crop { overflow-x: clip; }
-    .es-art { width: calc(100% * 480 / 368); max-width: none; max-height: none; margin-left: calc(-100% * 56 / 368); }
+    .es-crop { overflow: hidden; }
+    .es-art { max-height: none; }
     .sum-i { font-size: 12.5px; }
   }
   @media (prefers-reduced-motion: reduce) { .steam { animation: none; } }

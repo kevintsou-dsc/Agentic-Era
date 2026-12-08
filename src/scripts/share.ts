@@ -113,7 +113,7 @@ export async function drawCard(spec: CardSpec, opts?: { skipFonts?: boolean }): 
 
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', CTX_OPTS) as CanvasRenderingContext2D | null;
   if (!ctx) return null;
   ctx.textBaseline = 'top';
 
@@ -256,7 +256,7 @@ export async function drawAchievementCard(spec: AchievementCardSpec): Promise<HT
 
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', CTX_OPTS) as CanvasRenderingContext2D | null;
   if (!ctx) return null;
   ctx.textBaseline = 'top';
 
@@ -375,7 +375,7 @@ export async function drawFaceCard(spec: FaceSpec): Promise<HTMLCanvasElement | 
   } catch { /* 用系統字 */ }
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', CTX_OPTS) as CanvasRenderingContext2D | null;
   if (!ctx) return null;
   ctx.textBaseline = 'top';
   ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
@@ -411,6 +411,23 @@ export async function drawFaceCard(spec: FaceSpec): Promise<HTMLCanvasElement | 
   ctx.fillStyle = alpha(ink, 0.55);
   ctx.fillText(brand, W - PAD - brandW, H - 68);
   return c;
+}
+
+/** 卡片在 CPU 上繪製：Chrome 在頁面 canvas 多、GPU 記憶體吃緊時會丟掉 GPU canvas 的內容，
+ *  toDataURL／toBlob 就會回傳尺寸正確但全透明的圖（預覽空白一片，重新整理才好）。
+ *  willReadFrequently 讓瀏覽器改用軟體繪製，不受 GPU 記憶體影響；卡片一次只畫一張，速度差異感覺不到。 */
+const CTX_OPTS: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
+/** 卡片背景一定鋪滿整張；四角任一點全透明，代表繪圖內容遺失 */
+export function isBlank(c: HTMLCanvasElement) {
+  const ctx = c.getContext('2d', CTX_OPTS) as CanvasRenderingContext2D | null;
+  if (!ctx) return true;
+  try {
+    for (const [x, y] of [[4, 4], [c.width - 5, 4], [4, c.height - 5], [c.width - 5, c.height - 5]]) {
+      if (ctx.getImageData(x, y, 1, 1).data[3] === 0) return true;
+    }
+  } catch { /* 讀不到像素就當作正常，不擋使用者 */ }
+  return false;
 }
 
 const toBlob = (c: HTMLCanvasElement) => new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
@@ -481,11 +498,15 @@ export function initShare() {
   const summary = fold?.querySelector<HTMLElement>('summary');
   let ticket = 0;
   let rendered = false;
-  const paint = (c: HTMLCanvasElement | null, text: string) => {
-    if (!c) return;
+  // 畫出來是空白（繪圖內容遺失）就不換上，回傳 false 讓呼叫端重畫；換上後釋放 canvas 記憶體。
+  // 用 data: 網址而非 blob:，因為 CSP 的 img-src 只開放 'self' 與 data:。
+  const paint = async (c: HTMLCanvasElement | null, text: string) => {
+    if (!c || isBlank(c)) return false;
     img.src = c.toDataURL('image/png');
+    c.width = c.height = 0;
     cap.textContent = text;
     rendered = true;
+    return true;
   };
   const preview = async (instant = false) => {
     const t = ++ticket;
@@ -493,11 +514,16 @@ export function initShare() {
     try {
       if (instant || !img.getAttribute('src') || img.naturalWidth === 0) {
         const fast = await drawCard(s, { skipFonts: true });
-        if (t === ticket) paint(fast, s.text);
+        if (t === ticket) await paint(fast, s.text);
       }
-      const c = await drawCard(s);
-      if (t !== ticket) return;
-      paint(c, s.text);
+      // 正式版（字型就緒）；萬一畫出空白，稍等再重畫，最多三次
+      for (let i = 0; i < 3; i++) {
+        const c = await drawCard(s, { skipFonts: i > 0 });
+        if (t !== ticket) return;
+        if (await paint(c, s.text)) return;
+        await new Promise((r) => setTimeout(r, 300 * (i + 1)));
+        if (t !== ticket) return;
+      }
     } catch { /* 保留已繪出的卡片或靜默降級 */ }
   };
   [...picks, ...styles].forEach((r) => r.addEventListener('change', () => { say(''); void preview(true); }));

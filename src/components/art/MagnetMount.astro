@@ -5,7 +5,7 @@ const ads = Array.from({ length: 20 }, (_, i) => ({ x: 22 + (i % 4) * 30, y: 70 
 const words = ['磁吸', '穩固', '方便', '車用', '家用'];
 ---
 <div class="mm-crop">
-<svg class="mm" viewBox="0 0 480 400" role="img" aria-label="插畫：作者點了手機磁吸支架廣告，買到只能吸玻璃的產品；再搜尋時出現約二十則相似廣告；買了第二個很好用，但丟掉盒子後忘了品牌；成效報表很漂亮，消費者腦中卻沒有留下品牌。">
+<svg class="mm" viewBox="16 0 448 390" role="img" aria-label="插畫：作者點了手機磁吸支架廣告，買到只能吸玻璃的產品；再搜尋時出現約二十則相似廣告；買了第二個很好用，但丟掉盒子後忘了品牌；成效報表很漂亮，消費者腦中卻沒有留下品牌。">
   <!-- ① 看到廣告，點進去 -->
   <g class="pane" data-focus="1">
     <text class="tag" x="240" y="26">① 看到廣告，點進去</text>
@@ -165,10 +165,10 @@ const words = ['磁吸', '穩固', '方便', '車用', '家用'];
   .mem-t { font-size: 12px; fill: var(--ink-3); }
   .mem-q { font-size: 24px; font-weight: var(--fw-bold); fill: var(--ink-3); }
 
-  /* 手機：只顯示 x 28–452（縮放約 0.81），小字補到 14 單位（約 11.3px）；廣告卡片跟著加寬 */
+  /* 手機：viewBox 已收緊到 x 16–464，無須負邊界外推即可滿版顯示；廣告卡片跟著加寬 */
   @media (max-width: 560px) {
-    .mm-crop { overflow-x: clip; }
-    .mm { width: calc(100% * 480 / 424); max-width: none; max-height: none; margin-left: calc(-100% * 28 / 424); }
+    .mm-crop { overflow: hidden; }
+    .mm { max-height: none; }
     .ad-s, .buy-t, .mem-t, .kpi-t { font-size: 14px; }
     .card { x: 178px; width: 124px; }
   }

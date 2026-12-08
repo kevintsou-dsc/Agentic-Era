@@ -244,7 +244,19 @@ a { color: inherit; }
   /* 眼睛鈕：讀者想看被卡片擋住的圖時，點一下讓這一段的文字卡片變淡、點擊穿透到圖上；再點一次恢復 */
   .scrolly .peek {
     display: grid; float: right; place-items: center; width: 34px; height: 34px; margin: -12px -14px 4px 8px; padding: 0;
-    border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer; pointer-events: auto;
+    border: 1px solid var(--line); border-radius: 50%; background: color-mix(in srgb, var(--paper-2) 92%, transparent); color: var(--ink-2); cursor: pointer; pointer-events: auto;
+    transition: color var(--dur-fast) var(--ease-ui), background-color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+  }
+  .scrolly:not(.is-peek) .step.is-active .peek {
+    animation: peek-hint 1.8s ease-out 0.55s 2;
+  }
+  @keyframes peek-hint {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-ink) 42%, transparent); border-color: var(--accent-ink); color: var(--accent-ink); }
+    70% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-ink) 0%, transparent); border-color: var(--accent-ink); color: var(--accent-ink); }
+    100% { box-shadow: 0 0 0 0 transparent; border-color: var(--line); color: var(--ink-2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scrolly:not(.is-peek) .step.is-active .peek { animation: none; }
   }
   .scrolly .peek:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 0; }
   .scrolly .peek .slash { display: none; }
