@@ -27,7 +27,7 @@
 | **5** | **〈從金曲獎到甄嬛傳〉**（People｜台灣文化共鳴） | [/story/shared-memory/](https://agentic-era.kevin-tsou.workers.dev/story/shared-memory/) | 平成 Retro 分組長條圖、Vevo 65% 二十人形逐個填色、**五階段「曬衣繩拍立得」逐張顯影**，以及 4 張橫捲案例卡搭配卡片內平滑展開抽屜。 |
 | **6** | **〈別買曝光了〉**（People）<br>**〈體驗這件事〉／〈GEO 時代〉／〈AI Agent 走進消費旅程〉**（A.I） | [/story/buy-attention/](https://agentic-era.kevin-tsou.workers.dev/story/buy-attention/)<br>[/story/agent-experience/](https://agentic-era.kevin-tsou.workers.dev/story/agent-experience/)<br>[/story/geo/](https://agentic-era.kevin-tsou.workers.dev/story/geo/)<br>[/story/ai-agent-journey/](https://agentic-era.kevin-tsou.workers.dev/story/ai-agent-journey/) | • **別買曝光了**：Doom Loop 圓心萎縮循環、AIDMA→AICAS 演進矩陣（22 則補充）及考據 WARC 原報告之紙本 p.73 `playback → payback` 勘誤。<br>• **體驗這件事**：UX→TX→AX 逐圈長出同心圓與 6 站壓縮成 2 站旅程圖。<br>• **GEO 時代**：i-Proof 五步驟波浪路徑圖與 CEPs 七個 W 放射圖。<br>• **AI Agent 走進消費旅程**：Walmart Sparky 對話圖組與四層權限光譜。 |
 
-- **全站必體驗 4 大跨篇巧思**：① 首頁滑鼠粒子波紋與「人機智慧臉譜」運鏡點亮（可匯出個人海報）；② 任一段點 `p.xx ↗` 開啟原文高亮彈窗，再點「在新頁閱讀」體驗 **184 頁雙欄「數位校對桌」**（如 [/story/power-of-real/original/#p23](https://agentic-era.kevin-tsou.workers.dev/story/power-of-real/original/#p23)）；③ 文末點開右上角紅點 **360° 旋轉 3D 鋁箔「知識補給包」**（背面印有幽默成分表）並撕開解鎖 13 張成就卡與 Canvas 金句卡；④ 任一頁鍵盤直接輸入 **`dentsu`** 觸發隱藏手繪彩蛋。
+- **全站必體驗 4 大跨篇巧思**：① 首頁滑鼠粒子波紋與「人機智慧臉譜」運鏡點亮（可匯出個人海報）；② 任一段點 `p.xx ↗` 開啟原文高亮彈窗，再點「在新頁閱讀」體驗 **184 頁雙欄「數位校對桌」**（如 [/story/power-of-real/original/#p23](https://agentic-era.kevin-tsou.workers.dev/story/power-of-real/original/#p23)）；③ 文末點開右上角紅點 **360° 旋轉 3D 鋁箔「知識補給包」**（背面印有幽默成分表）並撕開解鎖 13 張成就卡與 Canvas 金句卡；④ 解開頁尾「尋寶密語」中的**尋寶三鑰謎題**（以 PBKDF2 + AES-GCM 真密碼學鎖定），觸發 **360°「決策智慧 3D 立體微縮劇場」**並下載專屬通關領獎卡。
 
 ---
 
@@ -67,7 +67,7 @@
    - 透過 `astro.config.mjs` 關閉樣式與腳本內嵌，將 CSP 鎖定為 `default-src 'self'` 與無 `unsafe-inline` script（唯一首屏 Loader 腳本以建置自動核對的 SHA-256 雜湊放行）。
    - 完整配置 `Strict-Transport-Security`、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`frame-ancestors 'none'`、`Referrer-Policy: strict-origin-when-cross-origin`、`Cross-Origin-Opener-Policy: same-origin` 與全關閉 `Permissions-Policy`。
    - 原文彈窗動態抓取 `reader.ts` 亦強制驗證 `slug` 白名單格式。
-5. **隱私保護與離線降級**：全站無後端、無帳號與表單、無自由文字輸入；所有分享卡與臉譜圖卡皆於本地 Canvas 2D 合成；已讀紀錄僅存於瀏覽器 `localStorage`（`dw-read`、`dw-face-seen`），無法存取時自動優雅降級不顯示錯誤。
+5. **隱私保護與離線降級**：全站無後端、無帳號與表單送出；所有分享卡、臉譜圖卡與彩蛋領獎卡皆於本地 Canvas 2D 合成，尋寶彩蛋亦僅於瀏覽器本地 Web Crypto（PBKDF2 + AES-GCM）派生金鑰解密；已讀紀錄僅存於瀏覽器 `localStorage`（`dw-read`、`dw-face-seen`），無法存取時自動優雅降級不顯示錯誤。
 
 ---
 

@@ -37,7 +37,7 @@ const repo = 'https://github.com/kevintsou-dsc/Agentic-Era';
     <ul>
       <li><b>純靜態部署與零外部請求：</b>全站以 Astro 輸出純靜態 HTML／CSS／JS 以 Cloudflare Workers 託管於邊緣網路（推送 main 自動建置；舊網址一律 301 轉址），無後端資料庫，不載入任何第三方字型、CDN 或追蹤腳本，執行期對外網域請求數為 <b>0</b>。</li>
       <li><b>嚴格內容安全政策（CSP）與安全標頭：</b>停用 CSS 與 JS 內嵌並於 <code>public/_headers</code> 設定 <code>default-src 'self'</code>、關閉 <code>unsafe-inline</code> 腳本，唯一首屏載入腳本以 <b>SHA-256 雜湊白名單</b>鎖定（並於每次建置自動校驗）；同步啟用 HSTS、<code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: DENY</code> 與完整 <code>Permissions-Policy</code>。</li>
-      <li><b>隱私保護與純本地計算：</b>無帳號、無表單、不設自由輸入欄位，分享圖卡皆於瀏覽器離屏 Canvas 即時繪製，不傳送至任何伺服器；已讀紀錄與人機智慧臉譜進度僅存於本機 <code>localStorage</code>，在無痕或停用儲存環境會自動優雅降級。</li>
+      <li><b>隱私保護與純本地計算：</b>無帳號、無任何資料上傳表單，分享圖卡與尋寶領獎卡皆於瀏覽器離屏 Canvas 即時繪製，不傳送至任何伺服器；已讀紀錄與人機智慧臉譜進度僅存於本機 <code>localStorage</code>，在無痕或停用儲存環境會自動優雅降級。</li>
       <li><b>Repo 衛生與機密隔離：</b><code>.gitignore</code> 採白名單式控管，嚴格封鎖原始 PDF／InDesign／Excel 設計檔與任何金鑰／內部信箱樣式進入公開版本庫。</li>
     </ul>
 

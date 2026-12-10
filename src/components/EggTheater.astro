@@ -1,0 +1,976 @@
+---
+// 隱藏彩蛋舞台（scripts/egg.ts）：
+// 1. #egg-cipher「尋寶密語匣」：供手機與桌機讀者檢視尋寶三鑰謎題並輸入暗號（不使用 <form> 以符合嚴格 CSP form-action 'none'）。
+// 2. #egg-theater「決策智慧 3D 立體微縮劇場」：PBKDF2 + AES-256-GCM 解密成功後才動態注入微縮劇場建築銘牌與領獎憑證內容；
+//    原始 HTML 不含任何彩蛋文案、觸發答案或通關密語明文。
+---
+<dialog id="egg-cipher" class="egg-cipher" aria-label="尋寶密語匣">
+  <div class="ec-sheet">
+    <button type="button" class="dlg-close ec-close" data-cipher-close aria-label="關閉尋寶密語匣">×</button>
+    <p class="ec-eyebrow">CRYPTOGRAPHIC TREASURE HUNT · PBKDF2 + AES-GCM</p>
+    <h2 class="ec-title">尋寶三鑰・密語解鎖匣</h2>
+    <p class="ec-lede">
+      全站藏著一座以真密碼學鎖定的 <b>360°「決策智慧 3D 立體微縮劇場」</b>——直接讀原始碼或丟給 AI 也解不開，唯有親自翻開站內書頁集齊三把鑰匙才能開啟：
+    </p>
+
+    <ol class="ec-clues">
+      <li>
+        <span class="ec-k">鑰匙 ① · 6 個英文字母</span>
+        <p>翻到 <b>People 章第一篇</b>紙本 <code>p.22</code> 的樂高世界盃 IG 截圖，留言區連續三則都在呼喚、卻沒出現在桌邊的那位球星英文名。</p>
+      </li>
+      <li>
+        <span class="ec-k">鑰匙 ② · 3 個英文字母</span>
+        <p>翻到 <b>全書壓軸最後一篇</b>紙本 <code>p.190</code> 的智慧購物助理對話截圖，它開口向顧客打招呼時稱呼對方的英文名字。</p>
+      </li>
+      <li>
+        <span class="ec-k">鑰匙 ③ · 1 位阿拉伯數字</span>
+        <p>同一張 <code>p.190</code> 對話截圖裡，顧客想替「幾口之家」挑選氣炸鍋的數字。</p>
+      </li>
+    </ol>
+
+    <div class="ec-box" role="group" aria-label="輸入通關暗號">
+      <input
+        id="egg-pass-input"
+        class="ec-input"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="40"
+        placeholder="依序連成一串輸入 ①＋②＋③（不分大小寫）"
+        aria-label="通關暗號"
+        data-cipher-input
+      />
+      <button type="button" class="ec-submit" data-cipher-submit>解鎖劇場</button>
+    </div>
+    <p class="ec-msg" data-cipher-msg role="status" aria-live="polite"></p>
+    <p class="ec-foot">桌機亦可在任一頁直接以鍵盤盲打暗號觸發；所有金鑰派生與解密皆於瀏覽器本地執行，零外部連線。</p>
+  </div>
+</dialog>
+
+<dialog id="egg-theater" class="egg-th" aria-label="決策智慧 3D 立體微縮劇場">
+  <canvas class="th-dive" data-th-dive aria-hidden="true"></canvas>
+  <div class="th-shell">
+    <header class="th-head">
+      <div class="th-head-txt">
+        <p class="th-kicker" data-th-kicker></p>
+        <h2 class="th-title" data-th-title></h2>
+        <p class="th-sub" data-th-sub></p>
+      </div>
+      <button type="button" class="dlg-close th-close" data-th-close aria-label="關閉微縮劇場">×</button>
+    </header>
+
+    <div class="th-grid">
+      <!-- 左欄：360° 互動 3D 立體微縮劇場舞台 -->
+      <section class="th-stage-col" aria-label="3D 微縮劇場互動舞台">
+        <div
+          class="th-viewport"
+          data-th-scene
+          tabindex="0"
+          role="application"
+          aria-label="決策智慧 3D 立體微縮劇場：可按住滑鼠或手指拖曳 360 度旋轉，或使用鍵盤方向鍵調整視角"
+        >
+          <div class="th-scaler">
+            <div class="th-world" data-th-world></div>
+          </div>
+          <span class="th-drag-hint" aria-hidden="true">⇄ 拖曳可 360° 旋轉環視立體書街屋與雙臉譜背面</span>
+        </div>
+
+        <div class="th-toolbar" role="toolbar" aria-label="微縮劇場燈光與視角控制">
+          <button type="button" class="th-pill is-on" data-th-mode="both">✨ 街燈 × 深海雙境</button>
+          <button type="button" class="th-pill" data-th-mode="warm">🏮 老街暖燈</button>
+          <button type="button" class="th-pill" data-th-mode="dive">🌊 深潛霓虹</button>
+          <button type="button" class="th-pill" data-th-spin>↻ 翻看背面密語</button>
+        </div>
+      </section>
+
+      <!-- 右欄：有獎徵答專屬通關密語與時間戳領獎卡 -->
+      <aside class="th-claim-col" aria-label="有獎徵答專屬通關憑證">
+        <div class="th-claim-card">
+          <div class="tc-head">
+            <span class="tc-badge" data-claim-badge></span>
+            <span class="tc-code" data-claim-code></span>
+          </div>
+
+          <div class="tc-phrase-box">
+            <span class="tc-label">專屬通關密語</span>
+            <strong class="tc-phrase" data-claim-phrase></strong>
+          </div>
+
+          <div class="tc-meta-row">
+            <div>
+              <span class="tc-label">首次解鎖時間戳</span>
+              <span class="tc-val" data-claim-ts></span>
+            </div>
+            <div>
+              <span class="tc-label">密碼學防偽核對碼</span>
+              <span class="tc-val tc-mono" data-claim-sig></span>
+            </div>
+          </div>
+
+          <div class="tc-signer">
+            <label class="tc-label" for="egg-winner-name">領獎人暱稱／部門（選填，即時印入領獎卡）</label>
+            <input
+              id="egg-winner-name"
+              class="tc-input"
+              type="text"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="例：Kevin / DSC"
+              data-claim-name
+            />
+          </div>
+
+          <figure class="tc-preview-wrap">
+            <img class="tc-preview" data-claim-img alt="專屬通關領獎卡預覽" width="540" height="675" />
+          </figure>
+
+          <div class="tc-actions">
+            <button type="button" class="tc-btn tc-btn-primary" data-claim-dl>⬇ 下載領獎卡 PNG</button>
+            <button type="button" class="tc-btn" data-claim-share>📤 分享憑證</button>
+            <button type="button" class="tc-btn" data-claim-copy>📋 複製密語</button>
+          </div>
+          <p class="tc-status" data-claim-msg role="status" aria-live="polite"></p>
+          <p class="tc-sign" data-th-sign></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* ── 頁尾尋寶密語按鈕 ── */
+  .foot-cipher {
+    all: unset;
+    cursor: pointer;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-style: dashed;
+    font-size: var(--fs-meta);
+    transition: color .2s;
+  }
+  .foot-cipher:hover { color: var(--ink); }
+  .foot-cipher:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; border-radius: var(--r-xs); }
+
+  /* ── 尋寶密語匣 (#egg-cipher) ── */
+  .egg-cipher {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    width: min(92vw, 32rem);
+    max-width: none;
+    max-height: 92svh;
+    color: var(--paper);
+  }
+  .egg-cipher::backdrop {
+    background: rgba(10, 14, 22, .78);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+  }
+  .ec-sheet {
+    position: relative;
+    background: linear-gradient(165deg, #171b24, #10131a 68%, #181c26);
+    border: 1.5px solid rgba(216, 178, 110, .42);
+    border-radius: 16px;
+    padding: 24px 22px 20px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .65);
+    overflow-y: auto;
+    max-height: 90svh;
+  }
+  .ec-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    color: rgba(243, 238, 228, .8);
+  }
+  .ec-close:hover { background: rgba(243, 238, 228, .12); color: #fff; }
+  .ec-eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: #e6c27a;
+  }
+  .ec-title {
+    margin: 0 0 8px;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--paper);
+  }
+  .ec-lede {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgba(243, 238, 228, .84);
+  }
+  .ec-lede b { color: #8ccfdd; }
+  .ec-clues {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+  .ec-clues li {
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(243, 238, 228, .13);
+    border-left: 3px solid #e6c27a;
+    border-radius: 10px;
+    padding: 10px 13px;
+  }
+  .ec-clues li:nth-child(2) { border-left-color: #8ccfdd; }
+  .ec-clues li:nth-child(3) { border-left-color: #cbdd7a; }
+  .ec-k {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #e6c27a;
+    margin-bottom: 3px;
+  }
+  .ec-clues li:nth-child(2) .ec-k { color: #8ccfdd; }
+  .ec-clues li:nth-child(3) .ec-k { color: #cbdd7a; }
+  .ec-clues p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.58;
+    color: rgba(243, 238, 228, .92);
+  }
+  .ec-clues code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .1);
+    color: #ffe2a4;
+  }
+  .ec-box {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .ec-input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 16px; /* >= 16px 避免 iOS Safari 自動放大視窗 */
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(243, 238, 228, .25);
+    background: rgba(8, 10, 15, .75);
+    color: var(--paper);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .ec-input:focus { border-color: #e6c27a; }
+  .ec-input::placeholder { color: rgba(243, 238, 228, .4); font-family: var(--font-sans); font-size: 13px; }
+  .ec-submit {
+    flex: none;
+    cursor: pointer;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1.5px solid #e6c27a;
+    background: linear-gradient(135deg, #ecc97e, #d1a250);
+    color: #181612;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform .15s, filter .15s;
+  }
+  .ec-submit:hover { filter: brightness(1.06); }
+  .ec-submit:active { transform: scale(.98); }
+  .ec-submit:disabled { opacity: .6; cursor: wait; }
+  .ec-msg {
+    margin: 9px 0 0;
+    min-height: 1.35em;
+    font-size: 12.5px;
+    color: #f3a69e;
+  }
+  .ec-msg.is-busy { color: #8ccfdd; }
+  .ec-foot {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: rgba(243, 238, 228, .5);
+  }
+  @keyframes ec-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .ec-box.is-err { animation: ec-shake .36s ease; }
+
+  /* ── 決策智慧 3D 立體微縮劇場 (#egg-theater) ── */
+  .egg-th {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    color: var(--paper);
+    overflow: hidden;
+  }
+  .egg-th[open] {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+  }
+  .egg-th::backdrop {
+    background: radial-gradient(85% 75% at 50% 42%, rgba(16, 40, 68, .92), rgba(5, 9, 18, .96));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  @keyframes th-in {
+    from { opacity: 0; transform: translateY(18px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  .th-dive {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .th-shell {
+    position: relative;
+    z-index: 2;
+    width: min(96vw, 72rem);
+    background: linear-gradient(160deg, rgba(14, 23, 38, .86), rgba(9, 15, 26, .92));
+    border: 1.5px solid rgba(140, 207, 221, .28);
+    border-radius: 20px;
+    padding: 20px 24px 22px;
+    max-height: 94svh;
+    overflow-y: auto;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .egg-th[open] .th-shell { animation: th-in .48s var(--ease-ui) both; }
+  .th-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .th-kicker {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #8ccfdd;
+  }
+  .th-title {
+    margin: 0 0 4px;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 900;
+    line-height: 1.2;
+    background: linear-gradient(95deg, #fff5dc, #ffcf75 38%, #8ccfdd 78%, #cbdd7a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .th-sub {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(243, 238, 228, .82);
+    max-width: 54rem;
+  }
+  .th-close {
+    flex: none;
+    color: rgba(243, 238, 228, .85);
+    border-color: rgba(243, 238, 228, .3);
+  }
+  .th-close:hover { background: rgba(243, 238, 228, .15); color: #fff; }
+
+  .th-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ── 3D 舞台區 ── */
+  .th-stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .th-viewport {
+    position: relative;
+    width: 100%;
+    height: 27.5rem;
+    border-radius: 16px;
+    background:
+      radial-gradient(65% 55% at 50% 58%, rgba(255, 193, 94, var(--warm-glow, .2)), transparent 70%),
+      radial-gradient(75% 65% at 50% 36%, rgba(72, 229, 214, var(--dive-glow, .18)), transparent 74%),
+      linear-gradient(180deg, rgba(7, 14, 26, .72), rgba(12, 22, 38, .86));
+    border: 1px solid rgba(140, 207, 221, .22);
+    perspective: 1150px;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+  .th-viewport:active { cursor: grabbing; }
+  .th-viewport:focus-visible { box-shadow: 0 0 0 3px #8ccfdd; }
+  .egg-th[data-mode="warm"] .th-viewport { --warm-glow: .34; --dive-glow: .05; }
+  .egg-th[data-mode="dive"] .th-viewport { --warm-glow: .07; --dive-glow: .34; }
+
+  .th-scaler {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .th-world {
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+  }
+  .th-world * {
+    position: absolute;
+    box-sizing: border-box;
+  }
+  .th-drag-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(10, 16, 28, .76);
+    border: 1px solid rgba(243, 238, 228, .18);
+    font-size: 11.5px;
+    color: rgba(243, 238, 228, .78);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* ── 立體書底座 (.th-book) ── */
+  .th-cover-bot {
+    width: 356px;
+    height: 256px;
+    margin: -128px 0 0 -178px;
+    background: linear-gradient(135deg, #172133, #0f1624);
+    border: 2px solid #c9a259;
+    border-radius: 6px;
+    transform: translate3d(0, 79px, 0) rotateX(-90deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: 0 0 50px rgba(0, 0, 0, .75);
+  }
+  .th-cover-top {
+    width: 356px;
+    height: 256px;
+    margin: -128px 0 0 -178px;
+    background: #1a2436;
+    border: 2.5px solid #d7b16a;
+    border-radius: 6px;
+    transform: translate3d(0, 69px, 0) rotateX(90deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .th-spread {
+    width: 340px;
+    height: 242px;
+    margin: -121px 0 0 -170px;
+    background: #efe7d6 url(/art/cover/kraft.webp) 0 0 / 320px;
+    border: 1.5px solid #b59b72;
+    border-radius: 3px;
+    transform: translate3d(0, 68px, 0) rotateX(90deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .th-spread svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: none !important;
+  }
+  .th-spread-spine {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    margin-left: -7px;
+    background: linear-gradient(90deg, transparent, rgba(70, 52, 28, .22) 48%, rgba(255, 255, 255, .35) 54%, transparent);
+    pointer-events: none;
+  }
+  .th-spread-label {
+    left: 0;
+    right: 0;
+    bottom: 7px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    color: #5c4b32;
+    pointer-events: none;
+  }
+  .th-pool {
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 188, 76, .55), rgba(255, 160, 50, .18) 52%, transparent 74%);
+    opacity: var(--lit, 0);
+    transition: opacity .8s ease;
+    pointer-events: none;
+  }
+  .egg-th[data-mode="dive"] .th-pool {
+    background: radial-gradient(circle, rgba(84, 238, 224, .46), rgba(140, 207, 221, .14) 54%, transparent 75%);
+  }
+  .th-edge {
+    height: 10px;
+    margin-top: -5px;
+    background: repeating-linear-gradient(180deg, #f3ecdd 0 2px, #cbbba0 2px 3.5px);
+    border-block: 1px solid #8e7348;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .th-edge.f { width: 344px; margin-left: -172px; transform: translate3d(0, 73.5px, 122px); }
+  .th-edge.b { width: 344px; margin-left: -172px; transform: translate3d(0, 73.5px, -122px) rotateY(180deg); background: linear-gradient(180deg, #273349, #151d2c); border-color: #c9a259; }
+  .th-edge.r { width: 244px; margin-left: -122px; transform: translate3d(172px, 73.5px, 0) rotateY(90deg); }
+  .th-edge.l { width: 244px; margin-left: -122px; transform: translate3d(-172px, 73.5px, 0) rotateY(-90deg); }
+
+  /* ── 立體書彈出街屋群 (.th-bldg) ── */
+  .th-bldg {
+    transform-style: preserve-3d;
+    transform: translate3d(var(--bx), 68px, var(--bz)) rotateX(-86deg) scaleY(.08);
+    transition: transform .95s cubic-bezier(.22, 1.26, .36, 1) var(--bd, .12s);
+  }
+  .egg-th.is-unfolded .th-bldg {
+    transform: translate3d(var(--bx), 68px, var(--bz)) rotateX(0deg) scaleY(1);
+  }
+  .th-wall {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    border: 1.2px solid #2b231c;
+  }
+  .th-wall svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: none !important;
+  }
+  /* 窗戶點燈過渡 */
+  .th-win-glow {
+    opacity: var(--lit, 0);
+    transition: opacity .75s ease var(--wd, .3s);
+  }
+  .th-roof {
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    border: 1.2px solid #2a1d17;
+  }
+  .th-sign-card {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1f1a16;
+    border: 1px solid #e6c27a;
+    color: #ffefc8;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .th-sign-card * { position: static; }
+  .th-sign-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 7px;
+    color: #8ccfdd;
+    font-weight: 600;
+  }
+
+  /* ── 老街浮空立體燈籠 (.th-lantern) ── */
+  .th-lantern {
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    animation: th-sway 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes th-sway {
+    from { transform: translate3d(var(--lx), var(--ly), var(--lz)) rotateZ(-4deg); }
+    to { transform: translate3d(var(--lx), var(--ly), var(--lz)) rotateZ(4deg); }
+  }
+  .th-l-body {
+    width: 16px;
+    height: 21px;
+    margin: -10.5px 0 0 -8px;
+    border-radius: 46% 46% 44% 44%;
+    background: radial-gradient(circle at 50% 44%, #fff9d6 0%, #ffb649 46%, #d84a2e 88%);
+    border: 1px solid rgba(90, 26, 14, .75);
+    box-shadow: 0 0 16px rgba(255, 178, 68, var(--lit, 0));
+    opacity: calc(.35 + var(--lit, 0) * .65);
+    transition: opacity .7s ease, box-shadow .7s ease;
+  }
+  .egg-th[data-mode="dive"] .th-l-body {
+    background: radial-gradient(circle at 50% 44%, #e6ffff 0%, #4de8d6 48%, #1d6f8a 90%);
+    box-shadow: 0 0 18px rgba(77, 232, 214, var(--lit, 0));
+  }
+  .th-l-body.p2 { transform: rotateY(90deg); }
+  .th-l-cap {
+    width: 10px;
+    height: 3px;
+    margin-left: -5px;
+    background: #2b2118;
+    border-radius: 2px;
+  }
+  .th-l-cap.t { top: -12px; }
+  .th-l-cap.b { top: 10px; }
+  .th-l-tassel {
+    width: 2px;
+    height: 9px;
+    margin-left: -1px;
+    top: 13px;
+    background: #e0533c;
+  }
+
+  /* ── 中央浮空「雙臉譜」立體紀念碑卡 (.th-monolith) ── */
+  .th-beam {
+    width: 68px;
+    height: 150px;
+    margin: -150px 0 0 -34px;
+    background: linear-gradient(0deg, rgba(140, 207, 221, .24), rgba(255, 207, 117, .08) 65%, transparent);
+    clip-path: polygon(22% 100%, 78% 100%, 100% 0, 0 0);
+    transform: translate3d(0, 68px, 10px);
+    pointer-events: none;
+  }
+  .th-beam.p2 { transform: translate3d(0, 68px, 10px) rotateY(90deg); }
+
+  .th-mono-float {
+    transform-style: preserve-3d;
+    animation: th-hover 4.2s ease-in-out infinite;
+  }
+  @keyframes th-hover {
+    0%, 100% { transform: translate3d(0, -88px, 10px); }
+    50% { transform: translate3d(0, -98px, 10px); }
+  }
+  .th-card-face {
+    width: 124px;
+    height: 162px;
+    margin: -81px 0 0 -62px;
+    border-radius: 12px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .th-card-front {
+    transform: translateZ(4px);
+    background: radial-gradient(120% 80% at 85% 10%, rgba(203, 221, 122, .42), transparent 55%),
+                radial-gradient(100% 70% at 12% 92%, rgba(140, 207, 221, .45), transparent 55%),
+                #f5efe3;
+    border: 2px solid #d5ae65;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .48);
+    padding: 8px 8px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #1f1d1a;
+  }
+  .th-card-front * { position: static; }
+  .th-cf-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    color: #6b5735;
+  }
+  .th-cf-faces {
+    position: relative !important;
+    flex: 1;
+    margin: 4px 0;
+    border-radius: 7px;
+    background: rgba(233, 225, 210, .75);
+    border: 1px solid rgba(31, 29, 26, .16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 3px;
+    overflow: hidden;
+  }
+  .th-cf-faces img {
+    position: static !important;
+    width: 48%;
+    height: 86px;
+    object-fit: contain;
+  }
+  .th-cf-faces img:first-child { transform: scaleX(-1); }
+  .th-cf-faces img:last-child { transform: scaleX(-1); }
+  .th-cf-title {
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .05em;
+    color: #1f1d1a;
+  }
+  .th-cf-sheen {
+    position: absolute !important;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, .62) 44%, rgba(140, 207, 221, .34) 52%, transparent 72%);
+    background-size: 240% 240%;
+    background-position: var(--holo, 50%) 50%;
+  }
+  .th-card-back {
+    transform: translateZ(-4px) rotateY(180deg);
+    background: linear-gradient(155deg, #1b2232, #0f141f 62%, #231d17);
+    border: 2px solid #e2bc73;
+    padding: 10px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    color: #f5efe3;
+  }
+  .th-card-back * { position: static; }
+  .th-cb-kicker {
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: .14em;
+    color: #8ccfdd;
+  }
+  .th-cb-title {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #ffe09e;
+  }
+  .th-cb-poem {
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: rgba(245, 239, 227, .88);
+    margin: 0;
+  }
+  .th-cb-seal {
+    padding: 3px 5px;
+    border-radius: 5px;
+    background: rgba(230, 194, 122, .16);
+    border: 1px solid rgba(230, 194, 122, .55);
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #ffe3a8;
+  }
+  .th-card-rim {
+    background: linear-gradient(180deg, #ebd097, #9e7838);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .th-card-rim.r { width: 8px; height: 150px; margin: -75px 0 0 -4px; transform: translateX(62px) rotateY(90deg); }
+  .th-card-rim.l { width: 8px; height: 150px; margin: -75px 0 0 -4px; transform: translateX(-62px) rotateY(-90deg); }
+  .th-card-rim.t { width: 112px; height: 8px; margin: -4px 0 0 -56px; transform: translateY(-81px) rotateX(90deg); }
+  .th-card-rim.b { width: 112px; height: 8px; margin: -4px 0 0 -56px; transform: translateY(81px) rotateX(-90deg); }
+
+  /* ── 控制列 ── */
+  .th-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .th-pill {
+    cursor: pointer;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(243, 238, 228, .24);
+    background: rgba(255, 255, 255, .06);
+    color: rgba(243, 238, 228, .88);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: background .18s, color .18s, border-color .18s;
+  }
+  .th-pill:hover { background: rgba(255, 255, 255, .14); }
+  .th-pill.is-on {
+    background: #e6c27a;
+    border-color: #e6c27a;
+    color: #181510;
+  }
+
+  /* ── 右側領獎憑證面板 ── */
+  .th-claim-card {
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(230, 194, 122, .34);
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .tc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tc-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(203, 221, 122, .18);
+    border: 1px solid rgba(203, 221, 122, .5);
+    color: #d9ea93;
+  }
+  .tc-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #8ccfdd;
+  }
+  .tc-phrase-box {
+    background: linear-gradient(135deg, rgba(230, 194, 122, .14), rgba(140, 207, 221, .1));
+    border: 1px solid rgba(230, 194, 122, .42);
+    border-radius: 11px;
+    padding: 10px 13px;
+  }
+  .tc-label {
+    display: block;
+    font-size: 11px;
+    color: rgba(243, 238, 228, .62);
+    margin-bottom: 2px;
+  }
+  .tc-phrase {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    color: #ffe3a8;
+  }
+  .tc-meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: rgba(0, 0, 0, .24);
+    border-radius: 10px;
+    padding: 8px 11px;
+  }
+  .tc-val {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--paper);
+    word-break: break-all;
+  }
+  .tc-mono { font-family: var(--font-mono); color: #8ccfdd; }
+  .tc-input {
+    width: 100%;
+    margin-top: 3px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(243, 238, 228, .24);
+    background: rgba(7, 11, 18, .65);
+    color: var(--paper);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    outline: none;
+  }
+  .tc-input:focus { border-color: #e6c27a; }
+  .tc-preview-wrap {
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(243, 238, 228, .18);
+    background: #0d131f;
+    max-height: 210px;
+    display: grid;
+    place-items: center;
+  }
+  .tc-preview {
+    width: auto;
+    height: 206px;
+    object-fit: contain;
+    display: block;
+  }
+  .tc-preview:not([src]) { opacity: 0; }
+  .tc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .tc-btn {
+    flex: 1 1 auto;
+    cursor: pointer;
+    padding: 8px 11px;
+    border-radius: 9px;
+    border: 1px solid rgba(243, 238, 228, .28);
+    background: rgba(255, 255, 255, .07);
+    color: var(--paper);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    transition: background .15s, transform .15s;
+  }
+  .tc-btn:hover { background: rgba(255, 255, 255, .15); }
+  .tc-btn-primary {
+    background: linear-gradient(135deg, #ecc97e, #cfa04c);
+    border-color: #ecc97e;
+    color: #17140f;
+  }
+  .tc-btn-primary:hover { filter: brightness(1.06); }
+  .tc-status {
+    margin: -3px 0 0;
+    min-height: 1.2em;
+    font-size: 12px;
+    color: #cbdd7a;
+  }
+  .tc-sign {
+    margin: -4px 0 0;
+    font-size: 11.5px;
+    color: rgba(243, 238, 228, .56);
+    text-align: right;
+  }
+
+  /* ── 響應式與減少動態支援 ── */
+  @media (max-width: 920px) {
+    .th-shell { padding: 16px 14px 18px; }
+    .th-grid { grid-template-columns: 1fr; }
+    .th-viewport { height: 22.5rem; }
+    .th-scaler { scale: .84; }
+  }
+  @media (max-width: 520px) {
+    .ec-box { flex-direction: column; }
+    .ec-submit { padding: 10px 16px; }
+    .th-viewport { height: 19rem; }
+    .th-scaler { scale: .68; }
+    .tc-meta-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @media (max-height: 540px) {
+    .th-viewport { height: 15.5rem; }
+    .th-scaler { scale: .56; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .th-bldg { transition: none !important; }
+    .th-lantern, .th-mono-float { animation: none !important; }
+  }
+</style>

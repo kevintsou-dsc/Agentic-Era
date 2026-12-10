@@ -246,7 +246,7 @@ CSS ＋ View Transitions 做頁面轉場；圓桌入場動畫 ≤ 600ms；不做
 | K8 | 上層資料夾機密檔 | ✅ 使用者確認安全；repo 仍維持白名單與推送前檢查 | — | 已定案 10/24 |
 | K9 | GitHub repo 是否公開 | ✅ 公開（`https://github.com/kevintsou-dsc/Agentic-Era`） | — | 已定案 |
 | K10 | 3 分鐘介紹的形式 | ✅ 螢幕錄影 Demo 加旁白（`docs/video/` 生成中） | — | 製作中 |
-| K11 | P2 彩蛋（給 AI 讀的版本）要不要做 | ✅ **已實作**：提供 `public/llms.txt` 機器可讀全書摘要，以及鍵盤輸入 `dentsu` 觸發手繪彩蛋 | — | 已定案 |
+| K11 | P2 彩蛋（給 AI 讀的版本）要不要做 | ✅ **已實作**：提供 `public/llms.txt` 機器可讀全書摘要，以及 PBKDF2 + AES-GCM 密碼學鎖定之尋寶 3D 微縮劇場彩蛋 | — | 已定案 |
 
 ---
 

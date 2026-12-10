@@ -40,7 +40,7 @@
 線上正式站（`https://agentic-era.kevin-tsou.workers.dev/`）實測回應標頭如下：
 - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
 - `content-security-policy: default-src 'self'; script-src 'self' 'sha256-UzJLu3OdiZpSOQ3qYtoU3FI6aj64PtKxqLbHiMgCcCM='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests`
-  - *(註：`style-src-attr 'unsafe-inline'` 僅用於圖表元件透過 `style` 屬性傳遞 CSS 變數與定位比例，且全站無任何自由文字輸入框。)*
+  - *(註：`style-src-attr 'unsafe-inline'` 僅用於圖表與 3D 元件透過 `style` 屬性傳遞 CSS 變數與定位比例，且全站無任何對外送出之表單。)*
 - `x-content-type-options: nosniff`
 - `x-frame-options: DENY`
 - `referrer-policy: strict-origin-when-cross-origin`
@@ -50,8 +50,8 @@
 > **已知限制（照實說明）**：以 `http://` 開啟時，`workers.dev` 預設子網域會直接回應 200，不會 301 轉到 HTTPS（2026-11-22 實測）。緩解方式是 HSTS：讀者第一次以 HTTPS 造訪後，瀏覽器在一年內會自動把 http 改成 https。CSP 的 `upgrade-insecure-requests` 只會把頁面內的子資源請求升級為 HTTPS，不負責轉址首次的 HTTP 造訪；本站所有子資源本來就是同源 HTTPS。若改用自訂網域，可在 Cloudflare 開啟「Always Use HTTPS」補上這一段。
 
 ### 5. 隱私保護、輸入邊界與優雅降級
-- **零伺服器資料蒐集**：全站無後端 API、無登入帳號、無任何表單或自由文字輸入欄位。
-- **純前端運算與本地儲存**：閱讀進度（`dw-read`、`dw-face-seen`）與載入狀態（`dw-loaded`、`dw-nav`）僅儲存於讀者裝置的 `localStorage`／`sessionStorage`；卡片與人機智慧臉譜海報全部於本地瀏覽器 Canvas 2D 合成，不傳送至任何伺服器。
+- **零伺服器資料蒐集**：全站無後端 API、無登入帳號、無任何對外提交之表單。
+- **純前端運算與本地儲存**：閱讀進度（`dw-read`、`dw-face-seen`）與載入狀態（`dw-loaded`、`dw-nav`）僅儲存於讀者裝置的 `localStorage`／`sessionStorage`；尋寶彩蛋採瀏覽器本地 Web Crypto（PBKDF2 + AES-256-GCM）解密，分享卡、人機智慧臉譜海報與彩蛋領獎卡全部於本地瀏覽器 Canvas 2D 合成，不傳送至任何伺服器。
 - **縱深防禦與降級**：原文彈窗抓取（`src/scripts/reader.ts`）於請求前強制驗證 `slug` 白名單格式（`/^[a-z0-9-]+$/`）；當讀者停用 `localStorage` 或使用無痕模式時，網站自動隱藏進度數字而不顯示錯誤；停用 JavaScript 或開啟 `prefers-reduced-motion` 時，所有圖表退回語意化清單並呈現完整閱讀狀態。
 
 ---
