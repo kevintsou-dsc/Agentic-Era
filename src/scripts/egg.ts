@@ -824,7 +824,7 @@ async function drawWinnerClaimCard(opts: {
 
   ctx.font = `700 26px ${sans}`;
   ctx.fillStyle = '#f3eee4';
-  ctx.fillText('《決策智慧 2026》互動閱讀版｜10 週年分享會尋寶憑證', cardX, fy + 26);
+  ctx.fillText('《決策智慧 2026》互動閱讀版｜《決策智慧》10 週年紀念', cardX, fy + 26);
 
   ctx.font = `600 21px ${mono}`;
   ctx.fillStyle = 'rgba(230, 194, 122, 0.78)';
@@ -987,7 +987,7 @@ export function initEgg() {
       claimMsg.textContent = '無法產生圖片，請改按複製密語。';
       return;
     }
-    const summary = `【決策智慧 2026｜尋寶通關憑證】\n通關密語：${unlockedPayload.claimPhrase}\n解鎖時間：${unlockTs}\n防偽核對碼：${currentSig}`;
+    const summary = `【決策智慧 2026｜尋寶通關憑證】\n通關密語：${unlockedPayload.claimPhrase}\n首次解鎖時間：${unlockTs}\n防偽核對碼：${currentSig}`;
     claimMsg.textContent = await shareCanvas(
       latestCardCanvas,
       `decision-wisdom-2026-claim-${currentSig.slice(5, 9).toLowerCase()}.png`,
@@ -1000,9 +1000,9 @@ export function initEgg() {
   theaterDlg.querySelector('[data-claim-copy]')?.addEventListener('click', async () => {
     if (!unlockedPayload) return;
     const who = claimNameInput.value.trim();
-    const txt = `【決策智慧 2026｜尋寶通關憑證】\n通關密語：${unlockedPayload.claimPhrase}${who ? `\n領獎署名：${who}` : ''}\n解鎖時間：${unlockTs}\n防偽核對碼：${currentSig}`;
+    const txt = `【決策智慧 2026｜尋寶通關憑證】\n通關密語：${unlockedPayload.claimPhrase}${who ? `\n領獎署名：${who}` : ''}\n首次解鎖時間：${unlockTs}\n防偽核對碼：${currentSig}`;
     claimMsg.textContent = (await copyText(txt))
-      ? '✓ 已複製通關密語、時間戳與防偽核對碼！'
+      ? '✓ 已複製通關密語、首次解鎖時間與防偽核對碼！'
       : `請手動複製：${unlockedPayload.claimPhrase}（${currentSig}）`;
   });
 
@@ -1019,7 +1019,8 @@ export function initEgg() {
     theaterDlg.querySelector('[data-th-sub]')!.textContent = payload.subtitle;
     theaterDlg.querySelector('[data-claim-badge]')!.textContent = payload.claimBadge;
     theaterDlg.querySelector('[data-claim-phrase]')!.textContent = payload.claimPhrase;
-    theaterDlg.querySelector('[data-claim-ts]')!.textContent = unlockTs;
+    // 日期與時刻之間不斷行，空間不足時只在「(UTC+8)」前換行
+    theaterDlg.querySelector('[data-claim-ts]')!.textContent = unlockTs.replace(/^(\S+) (\S+)/, '$1\u00a0$2');
     theaterDlg.querySelector('[data-th-sign]')!.textContent = payload.curatorSign;
 
     if (!mountedOnce) {

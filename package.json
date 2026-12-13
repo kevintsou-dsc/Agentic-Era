@@ -14,6 +14,7 @@
     "fonts": "python scripts/fonts/fonts.py",
     "preview": "astro preview",
     "egg:seal": "node scripts/encrypt-egg.mjs --write",
+    "egg:verify": "node scripts/verify-egg-claim.mjs",
     "check:repo": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-repo.ps1"
   },
   "dependencies": {
